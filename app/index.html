@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1118">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>성록세컨</title>
+<style>
+:root{--bg:#0b1118;--s1:#131c26;--s2:#1a2633;--line:#243344;--ink:#e9eff6;--sub:#7f93a8;--acc:#4c8dff;--ok:#2fd27a;--bad:#ff5d5d;--warn:#ffb02e;--vio:#8b6bff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Noto Sans KR","Malgun Gothic",system-ui,sans-serif;font-size:clamp(14px,2.2vh,26px);overflow:hidden}
+button{font:inherit;color:inherit;border:0;border-radius:.8rem;background:var(--s2);padding:.6rem 1rem;cursor:pointer;touch-action:manipulation;transition:filter .1s}
+button:active{filter:brightness(1.35)}
+.primary{background:var(--acc);font-weight:700;color:#fff}
+.danger{background:#4a2026;color:#ff9a9a}
+.ghost{background:transparent;color:var(--sub)}
+#app{height:100dvh;display:flex;flex-direction:column;padding:.7rem .8rem;gap:.7rem}
+
+/* header */
+.hd{display:flex;align-items:center;gap:.7rem}
+.logo{font-weight:800;font-size:1.15rem;letter-spacing:-.02em}
+.logo i{font-style:normal;color:var(--acc)}
+.sp{flex:1}
+.seg{display:flex;background:var(--s1);border-radius:.8rem;padding:.2rem;gap:.2rem}
+.seg button{background:transparent;color:var(--sub);padding:.45rem 1.3rem;font-weight:600}
+.seg button.on{background:var(--acc);color:#fff}
+.ibtn{background:var(--s1);padding:.5rem .9rem}
+
+/* layout */
+.body{flex:1;min-height:0;display:grid;grid-template-columns:17rem 1fr;gap:.8rem}
+.rail{display:flex;flex-direction:column;gap:.5rem;min-height:0;overflow:auto}
+.lc{background:var(--s1);border:2px solid transparent;border-radius:1rem;padding:.7rem .9rem;text-align:left;display:flex;flex-direction:column;gap:.1rem;width:100%}
+.lc.on{border-color:var(--acc);background:#16263d}
+.lc b{font-size:1.1rem;font-weight:700}
+.lc span{color:var(--sub);font-size:.9rem}
+.lc.now span{color:var(--bad);font-weight:700}.lc.go span{color:var(--ok);font-weight:700}
+.add{border:2px dashed var(--line);background:transparent;color:var(--sub);padding:.8rem}
+.work{display:flex;flex-direction:column;gap:.8rem;min-height:0}
+
+.lc{gap:.25rem}
+.lc .l1{display:flex;justify-content:space-between;align-items:baseline}
+.lc .r{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.lc .r small{font-size:.8rem;color:var(--sub);font-weight:500;margin-left:.15rem}
+.lc .bf{color:var(--ink);font-weight:600;font-size:1rem}
+.lc.now .bf{color:var(--bad)}.lc.go .bf{color:var(--ok)}
+.lc.now span{color:var(--sub);font-weight:400}.lc.go span{color:var(--sub);font-weight:400}
+.setup{height:100%;display:flex;flex-direction:column;gap:1rem}
+.setup h1{margin:.4rem 0 0;font-size:1.8rem}.setup h1 small{font-size:1rem;color:var(--sub);font-weight:500;margin-left:.6rem}
+.slot .seg{align-self:flex-start}
+.slot .seg button{padding:.45rem 1.6rem}
+.slot.grp{padding:.9rem 1.1rem}
+.panel.warm{gap:.45rem;overflow:hidden}
+.panel.warm .wr{padding:.3rem .9rem;font-size:1.15rem;flex:1 1 0;min-height:0}
+.panel.warm .wr .c{width:2.4rem;height:2.4rem;font-size:1.05rem}
+.panel.warm .wr .w{font-size:1.9rem;min-width:6rem}
+.panel.warm .wr .p{font-size:1rem}
+.panel.warm .wr .t{font-size:1.25rem;font-weight:700;color:var(--ink)}
+.panel.warm .wr.due .t{color:var(--bad)}
+.panel.warm .wr.done .t{color:var(--sub);font-weight:500}
+.panel.att{padding:.6rem .7rem;gap:.35rem}
+.panel.att h3{font-size:.85rem}
+.panel.att .tiles{grid-template-columns:1fr;gap:.25rem}
+.panel.att .tile{display:flex;justify-content:space-between;align-items:center;padding:.3rem .6rem;text-align:left;border-radius:.6rem}
+.panel.att .tile small{display:inline;font-size:.8rem}
+.panel.att .tile b{font-size:1.05rem}
+.panel.att .wt{gap:.4rem}
+.panel.att .wt .v{font-size:2rem;min-width:3.6rem}
+.panel.att .wt .v small{font-size:.8rem}
+.panel.att .rb{width:2.1rem;height:2.1rem;font-size:1rem}
+.panel.att .jb{gap:.4rem}
+.panel.att .jb button{padding:.45rem;font-size:.95rem}
+.panel.att .hint{font-size:.7rem}
+.panel.att .ctl{gap:.35rem;justify-content:flex-start}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.slot{background:var(--s1);border-radius:1.2rem;padding:1.1rem;display:flex;flex-direction:column;gap:.8rem}
+.slot .sn{font-weight:700;color:var(--acc)}
+.slot input{font-size:1.3rem}
+/* hero */
+.hero{border-radius:1.2rem;padding:1rem 1.3rem;display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;background:var(--s1);border:2px solid var(--line)}
+.hero.now{background:#3a1b20;border-color:var(--bad)}
+.hero.ready{background:#241d45;border-color:var(--vio)}
+.hero.go{background:#12362a;border-color:var(--ok)}
+.who{color:var(--sub);font-size:.95rem;display:flex;gap:.6rem;align-items:center}
+.seg.cond{margin-left:.4rem}
+.seg.cond button{padding:.2rem .7rem;font-size:.85rem}
+.who button{padding:.15rem .6rem;font-size:.85rem;background:var(--s2)}
+.hero.flash{background:#142a4a;border-color:var(--acc)}
+.say{font-size:2.7rem;font-weight:800;line-height:1.12;margin:.3rem 0 .2rem;letter-spacing:-.03em;word-break:keep-all}
+.hero.now .say{animation:pulse 1.1s infinite}
+@keyframes pulse{50%{opacity:.7}}
+.say2{color:#b9c8d8;font-size:1.4rem;font-weight:600;word-break:keep-all}
+.rem{display:flex;align-items:center;gap:.7rem}
+.rem .n{text-align:center;min-width:6.5rem;cursor:pointer}
+.rem .n b{display:block;font-size:4rem;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.rem .n small{color:var(--sub);font-size:.95rem}
+.rb{width:3.6rem;height:3.6rem;border-radius:50%;font-size:1.7rem;padding:0;background:var(--s2)}
+
+/* panels */
+.panels{flex:1;min-height:0;display:grid;grid-template-columns:3.6fr 1fr;gap:.8rem}
+.panel{background:var(--s1);border-radius:1.2rem;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.5rem;min-height:0;overflow:auto}
+.panel h3{margin:0 0 .1rem;font-size:.95rem;color:var(--sub);font-weight:600;display:flex;justify-content:space-between;align-items:center}
+.wr{display:flex;align-items:center;gap:.7rem;padding:.45rem .6rem;border-radius:.8rem;background:var(--s2);border:2px solid transparent;font-size:1.05rem}
+.wr .c{width:1.9rem;height:1.9rem;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:.9rem;font-weight:700;color:var(--sub);flex:none}
+.wr .w{font-weight:800;font-size:1.35rem;min-width:4.6rem}
+.wr .w small{font-size:.8rem;color:var(--sub);font-weight:500}
+.wr .p{color:var(--sub);font-size:.85rem}
+.wr .t{margin-left:auto;color:var(--sub);font-size:.9rem}
+.wr.next{border-color:var(--warn)}
+.wr.due{background:#3a1b20;border-color:var(--bad)}.wr.due .t{color:var(--bad);font-weight:700}
+.wr.done{opacity:.38}.wr.done .c{background:var(--ok);border-color:var(--ok);color:#06251a}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.tile{background:var(--s2);border-radius:.8rem;padding:.5rem .6rem;text-align:center;border:2px solid transparent}
+.tile small{display:block;color:var(--sub);font-size:.8rem}
+.tile b{font-size:1.3rem}
+.tile.cur{border-color:var(--acc)}
+.tile.o{background:#12362a}.tile.o b{color:var(--ok)}
+.tile.x{background:#3a1b20}.tile.x b{color:var(--bad)}
+.ctl{flex:1;display:flex;flex-direction:column;justify-content:center;gap:.7rem}
+.wt{display:flex;align-items:center;justify-content:center;gap:1rem}
+.wt .v{font-size:5rem;font-weight:800;line-height:1;cursor:pointer;min-width:9rem;text-align:center;font-variant-numeric:tabular-nums}
+.wt .v small{font-size:1.3rem;color:var(--sub);font-weight:500}
+.hint{color:var(--sub);text-align:center;font-size:.95rem}
+.jb{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.jb button{padding:1rem;font-size:1.4rem;font-weight:800}
+.ok{background:var(--ok);color:#06251a}.no{background:var(--bad);color:#fff}
+.end{text-align:center;font-size:1.6rem;font-weight:800}
+
+/* bottom bar */
+.bar{display:grid;grid-template-columns:auto 1fr;gap:.7rem}
+.bar .go{padding:1rem;font-size:1.4rem;font-weight:800;background:var(--acc);color:#fff;border-radius:1rem}
+.bar .go small{font-weight:500;opacity:.8;margin-left:.5rem;font-size:.9rem}
+
+/* modal */
+.modal{position:fixed;inset:0;background:#000c;display:grid;place-items:center;z-index:10}
+.box{background:var(--s1);border-radius:1.2rem;padding:1.1rem;width:min(26rem,92vw);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:.7rem;border:1px solid var(--line)}
+.box.wide{width:min(46rem,94vw)}
+.box h2{margin:0;font-size:1.1rem}
+.disp{font-size:3.2rem;font-weight:800;text-align:center;background:var(--s2);border-radius:.8rem;padding:.3rem}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.pad button{font-size:1.7rem;padding:.7rem}
+.row{display:flex;gap:.6rem}.row>*{flex:1}
+label{display:flex;flex-direction:column;gap:.25rem;color:var(--sub);font-size:.9rem}
+select{font:inherit;color:var(--ink);background:var(--s2);border:2px solid var(--line);border-radius:.6rem;padding:.55rem .7rem;width:100%}
+.scanbox{width:min(40rem,94vw)}
+.srow{display:flex;gap:.7rem;align-items:center;padding:.6rem .8rem;background:var(--s2);border-radius:.8rem}
+.srow b{font-size:1.15rem;min-width:6rem}.srow .arrow{font-size:1.6rem;font-weight:800}
+.srow small{color:var(--sub);display:block}
+.srow.miss{background:#3a1b20}
+input[type=password],input[type=number],input[type=text]{font:inherit;color:var(--ink);background:var(--s2);border:2px solid var(--line);border-radius:.6rem;padding:.55rem .7rem;width:100%;user-select:text}
+table{width:100%;border-collapse:collapse}th{color:var(--sub);font-weight:500;text-align:left;font-size:.85rem}td{padding:.2rem .25rem}
+.tbig{font-size:6.5rem;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;line-height:1.1}
+.tbig.low{color:var(--bad)}
+.toast{position:fixed;left:50%;top:5.2rem;transform:translate(-50%,-1rem);background:#000d;border:2px solid var(--acc);padding:1.1rem 2rem;border-radius:1.2rem;font-size:2.6rem;font-weight:800;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.rot{display:none;position:fixed;inset:0;background:var(--bg);z-index:99;place-items:center;text-align:center;font-size:1.6rem}
+@media (orientation:portrait){.rot{display:grid}}
+/* 폰 가로 화면(세로 공간이 좁은 화면) */
+@media (max-height:520px){
+ html,body{font-size:13px}
+ #app{padding:.35rem .5rem;gap:.35rem}
+ .hd{gap:.35rem}
+ .logo{font-size:1rem}
+ .seg button{padding:.25rem .8rem}
+ .ibtn{padding:.3rem .55rem;font-size:.85rem}
+ .body{grid-template-columns:9.5rem 1fr;gap:.4rem}
+ .rail{gap:.3rem}
+ .lc{padding:.35rem .5rem;border-radius:.7rem;gap:.1rem}
+ .lc b{font-size:.95rem}
+ .lc .r{font-size:1.3rem}
+ .lc .r small{font-size:.6rem}
+ .lc .bf{font-size:.75rem}
+ .lc span:last-child{display:none}
+ .add{padding:.4rem;font-size:.8rem}
+ .work{gap:.35rem}
+ .hero{padding:.4rem .7rem;gap:.5rem;border-radius:.8rem}
+ .who{font-size:.75rem;gap:.35rem;flex-wrap:wrap}
+ .who button{padding:.05rem .4rem;font-size:.7rem}
+ .seg.cond button{padding:.05rem .4rem;font-size:.7rem}
+ .say{font-size:1.6rem;margin:.1rem 0}
+ .say2{font-size:.85rem}
+ .rem .n b{font-size:2.2rem}.rem .n small{font-size:.6rem}.rem .n{min-width:3.5rem}
+ .rb{width:2.2rem;height:2.2rem;font-size:1.1rem}
+ .panels{gap:.4rem;grid-template-columns:3fr 1.2fr}
+ .panel{padding:.4rem .5rem;border-radius:.8rem}
+ .panel h3{font-size:.7rem;margin:0}
+ .panel.warm{gap:.2rem}
+ .panel.warm .wr{padding:.1rem .5rem;font-size:.85rem;gap:.4rem}
+ .panel.warm .wr .c{width:1.4rem;height:1.4rem;font-size:.7rem}
+ .panel.warm .wr .w{font-size:1.25rem;min-width:3.6rem}
+ .panel.warm .wr .p{font-size:.7rem}
+ .panel.warm .wr .t{font-size:.9rem}
+ .panel.att{padding:.4rem .5rem;gap:.25rem}
+ .panel.att .tile{padding:.15rem .4rem}
+ .panel.att .tile b{font-size:.85rem}.panel.att .tile small{font-size:.65rem}
+ .panel.att .wt .v{font-size:1.5rem;min-width:2.6rem}
+ .panel.att .rb{width:1.7rem;height:1.7rem;font-size:.85rem}
+ .panel.att .jb button{padding:.3rem;font-size:.8rem}
+ .panel.att .hint{display:none}
+ .bar{gap:.4rem}
+ .bar .go{padding:.5rem;font-size:1rem}.bar .go small{font-size:.65rem}
+ .bar .ibtn{padding:.5rem .8rem!important}
+ .setup{overflow-y:auto;gap:.5rem}
+ .setup h1{font-size:1.2rem;margin:0}.setup h1 small{font-size:.75rem}
+ .slot{padding:.6rem;gap:.4rem;border-radius:.8rem}
+ .slot input{font-size:1rem;padding:.3rem .5rem}
+ .slot.grp{padding:.5rem .7rem}
+ .box{max-height:96vh;padding:.8rem}
+ .disp{font-size:2.2rem}
+ .pad button{font-size:1.3rem;padding:.4rem}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div class="rot">태블릿을 가로로 돌려주세요</div>
+<input type="file" id="scanfile" accept="image/*" hidden>
+<!-- 스캔 기능을 켤 때: SCAN_UI=true 로 바꾸고 아래 줄의 주석을 풀기 -->
+<!-- <script src="anthropic.js"></script> -->
+<script>
+const KEY='seko1';
+const SCAN_UI=false; /* 스코어보드 스캔 기능: 나중에 true로 켜기 */
+const DEF={v:2,persona:'sr',bar:20,inc:[3,2],mpl:1.2,sound:true,
+ warm:[{p:0,r:5,t:15},{p:50,r:3,t:12},{p:65,r:2,t:9},{p:80,r:1,t:6},{p:90,r:1,t:4},{p:95,r:1,t:3}]};
+const blank=w=>({att:[{w,r:null},{w:null,r:null},{w:null,r:null}],done:[]});
+const mk=(name,sn=60,cj=80,sex='M')=>({id:Math.random().toString(36).slice(2,8),name,sex,lift:'sn',rem:10,d:{sn:blank(sn),cj:blank(cj)}});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.lifters){S={cfg:JSON.parse(JSON.stringify(DEF)),lifters:[],sel:null}}
+if(S.lifters.length&&(!S.sel||!S.lifters.find(l=>l.id===S.sel)))S.sel=S.lifters[0].id;
+let setupMode=S.lifters.length===0||!S.setupDone;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const cur=()=>S.lifters.find(l=>l.id===S.sel);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* sound / wake */
+let ac;
+function beep(n=2,f=880){
+  if(S.cfg.sound){try{ac=ac||new AudioContext();ac.resume();
+    for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*.28;o.start(t);o.stop(t+.16)}}catch(e){}}
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+}
+let wl;async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}}catch(e){}}
+document.addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch(e){}wake()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+
+/* logic */
+if((S.cfg.v||0)<2){S.cfg.warm=JSON.parse(JSON.stringify(DEF.warm));delete S.cfg.bar;S.cfg.v=2}
+if(!S.group)S.group={start:'',started:false};
+if(!S.roster)S.roster={sn:[],cj:[]};
+const opener=l=>l.d[l.lift].att[0].w;
+/* 조 시작 전 예측 */
+const preStart=()=>!!S.group.start&&!S.group.started;
+function startMs(){const m=/^(\d{1,2}):(\d{2})$/.exec(S.group.start||'');if(!m)return 0;const d=new Date();d.setHours(+m[1],+m[2],0,0);return d.getTime()}
+const minsToStart=()=>Math.max(0,(startMs()-Date.now())/60000);
+/* 시작 전: 조 목록이 있고 직접 고치지 않았으면 예상 순번을 항상 새로 계산(1차 무게를 바꿔도 반영) */
+function baseRem(l){return preStart()&&(S.roster[l.lift]||[]).length&&!l.manual?predict(l).est:l.rem}
+function rem(l){return preStart()?baseRem(l)+Math.ceil(minsToStart()/S.cfg.mpl):l.rem}
+const clockStr=ms=>{const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const parseW=s=>(String(s||'').match(/\d+(?:\.\d+)?/g)||[]).map(Number).filter(n=>n>0);
+function predict(l){
+  const ro=(S.roster[l.lift]||[]).slice(),mine=opener(l),i=ro.indexOf(mine);
+  if(i>=0)ro.splice(i,1);
+  const below=ro.filter(w=>w<mine);let extra=0;
+  below.forEach(w=>{if(w+S.cfg.inc[0]<mine)extra++;if(w+S.cfg.inc[0]+S.cfg.inc[1]<mine)extra++});
+  return{min:below.length,est:below.length+extra,n:ro.length};
+}
+/* 웜업 무게는 5kg 단위, 첫 단계(p=0)는 빈바. 같은 무게로 겹치는 단계는 합침, 1차 무게보다 항상 낮게 */
+const r5=x=>Math.round(x/5)*5;
+const barOf=l=>l.sex==='F'?15:20;
+const firstJump=l=>l.sex==='F'?(S.cfg.fJ||25):(S.cfg.mJ||40);
+function plan(l){
+  const op=opener(l),bar=barOf(l),sh=(l.cond||0)*5,cap=Math.max(bar,(Math.ceil(op/5)-1)*5),jump=Math.min(firstJump(l),cap),out=[];let prev=0;
+  S.cfg.warm.forEach((st,i)=>{
+    let w=st.p<=0?bar:Math.max(bar,r5(op*st.p/100+sh));
+    if(w>bar&&w<jump)w=jump;
+    if(out.length&&w<=prev)w=prev+5;
+    if(w>cap)return;
+    out.push({i,w,r:st.r,t:st.t});prev=w;
+  });
+  return out;
+}
+const wlabel=(w,l)=>w===barOf(l)?'빈바':w+'kg';
+const curIdx=D=>{const i=D.att.findIndex(a=>a.r==null);return i<0?3:i};
+const minW=(D,i)=>{if(i===0)return barOf(cur());const p=D.att[i-1];return p.r==='o'?p.w+1:p.w};
+const alerted=new Set();let booted=false;const lastC={};
+function checkAlerts(){
+  S.lifters.forEach(l=>{const D=l.d[l.lift];
+    plan(l).forEach(it=>{const i=it.i,st=it;
+      const k=l.id+l.lift+i,due=rem(l)<=st.t&&!D.done[i];
+      if(due&&!alerted.has(k)){alerted.add(k);if(booted&&l.id===S.sel)beep(3)}
+      if(!due)alerted.delete(k)});
+  });
+  booted=true;
+}
+/* 코칭 스타일 (말투 + 무게 추천 전략) */
+const PN={plain:'기본',sr:'성록(젠틀)',dj:'예진·혜민(다정)',hj:'형주(지랄)',bs:'부산(챌린지)'};
+const pick=(arr,n)=>arr[Math.abs(n)%arr.length];
+const PERSONA={
+ plain:{push:0,
+  now:(w,r)=>[`지금 웜업  ${w}kg × ${r}`,'끝나면 아래 목록에서 체크'],
+  next:(w,r,g,m)=>[`다음 웜업  ${w}kg × ${r}`,`${g}시기 후 · 약 ${m}분`],
+  wait:rem=>['웜업 완료 · 대기',`${rem}시기 후 내 차례`],
+  ready:()=>['곧 호명됩니다 — 준비!','웜업 완료'],
+  go:()=>['내 차례! 입장하세요','타이머를 시작하세요'],
+  ok:(w,nw,n)=>`성공! 다음 ${nw}kg`,
+  no:(w,n)=>`실패 · 다음 ${w}kg 재도전`},
+ hj:{push:2,
+  now:(w,r,n)=>[`${w}kg ${r}번! 당장 들어`,pick(['미적거리지 마라. 다 하면 체크','지금 안 하고 뭐 하냐 진짜','바 앞에서 폰 보지 말고'],n)],
+  next:(w,r,g,m,n)=>[`다음 ${w}kg × ${r} — 몸 풀어놔`,pick([`${g}시기 남았다. 빈둥대지 마`,`${m}분 뒤다. 벌써 쫄았냐`,`${g}시기 후. 정신 차려`],n)],
+  wait:(rem,n)=>['웜업 끝. 눈 떠',pick([`${rem}시기 후 네 차례. 쫄지 마`,`${rem}시기 남았다. 물 마시고 집중해`],n)],
+  ready:()=>['다음이다! 정신 차려','들어가서 그냥 끝내'],
+  go:()=>['가! 지금 안 가면 언제 가냐','타이머 켜고 바벨 부숴'],
+  ok:(w,nw,n)=>pick([`이게 끝이냐? ${nw}kg 더 올려`,`겨우 그거 들고 좋아하지 마. ${nw}kg 간다`,`잘했다. 근데 ${nw}kg도 들 수 있잖아`],n),
+  no:(w,n)=>pick([`쫄았냐? ${w}kg 다시 간다`,`빠졌네. 정신 차리고 ${w}kg 재도전`,`이 정도로 접으면 안 되지. ${w}kg 다시`],n)},
+ dj:{push:1,
+  now:(w,r,n)=>[`${w}kg ${r}번 가볍게 해볼까요?`,pick(['천천히 해도 괜찮아요. 끝나면 체크!','무리하지 말고 몸 풀어요','잘하고 있어요, 끝나면 체크해요'],n)],
+  next:(w,r,g,m,n)=>[`다음 웜업은 ${w}kg × ${r}이에요`,pick([`${g}시기 남았어요. 물 한 모금 마셔요`,`${m}분쯤 뒤예요. 편하게 준비해요`],n)],
+  wait:(rem,n)=>['웜업 끝! 수고했어요',pick([`${rem}시기 뒤가 차례예요. 우리 잘할 수 있어요`,`${rem}시기 남았어요. 숨 크게 쉬어요`],n)],
+  ready:()=>['곧 차례예요!','긴장하지 말고, 연습한 대로 해요'],
+  go:()=>['이제 차례예요! 화이팅','잘할 수 있어요, 응원할게요'],
+  ok:(w,nw,n)=>pick([`잘했어요! 다음은 ${nw}kg 어때요?`,`멋져요! ${nw}kg도 해볼 수 있을 것 같아요`,`와, 좋아요! ${nw}kg 가봐요`],n),
+  no:(w,n)=>pick([`괜찮아요, 다시 하면 돼요. ${w}kg 같이 가봐요`,`아쉬워요, 하지만 거의 다 왔어요. ${w}kg 한 번 더요`,`괜찮아요! ${w}kg로 다시 도전해요`],n)},
+ bs:{push:3,inc:[10,10],
+  now:(w,r,n)=>[`${w}kg ${r}개 가자`,pick(['끝나면 체크 눌러라','대충 하지 말고 정확히 하자','호흡 정리하고 가자'],n)],
+  next:(w,r,g,m,n)=>[`다음 ${w}kg × ${r}`,pick([`${g}시기 남았다. 준비해라`,`${m}분 뒤다. 슬슬 풀어라`,`${g}시기 후다. 늦지 마라`],n)],
+  wait:(rem,n)=>['웜업 끝났다. 쉬면서 기다리자',`${rem}시기 뒤다. 집중해라`],
+  ready:()=>['다음이다. 들어가자','하던 대로 하면 된다'],
+  go:()=>['지금이다. 가자','타이머 켜고 들어가라'],
+  ok:(w,nw,n)=>pick([`${nw}kg 간다. 올릴 수 있다`,`좋다. ${nw}kg 가보자`,`아직 여유 있다. ${nw}kg 간다`],n),
+  no:(w,n)=>pick([`${w}kg 다시 가자. 이번엔 된다`,`아깝다. ${w}kg 한 번 더`],n)},
+ sr:{push:0,
+  now:(w,r)=>[`${w}kg ${r}회, 천천히 하실까요`,'끝나면 체크해 주세요'],
+  next:(w,r,g,m)=>[`다음 웜업은 ${w}kg × ${r}입니다`,`${g}시기 후, 약 ${m}분 뒤입니다. 편하게 준비하세요`],
+  wait:rem=>['웜업 완료. 수고하셨습니다',`${rem}시기 후 차례입니다. 호흡 가다듬으세요`],
+  ready:()=>['곧 차례입니다','침착하게, 평소대로 하시면 됩니다'],
+  go:()=>['입장하실 차례입니다','좋은 시도 되세요'],
+  ok:(w,nw,n)=>pick([`훌륭합니다. 다음은 ${nw}kg 어떠세요?`,`깔끔했습니다. ${nw}kg도 충분히 가능합니다`],n),
+  no:(w,n)=>pick([`괜찮습니다. ${w}kg 다시 한 번 가보죠`,`아쉽지만 곧 됩니다. ${w}kg로 재도전하시죠`],n)}
+};
+const per=()=>PERSONA[S.cfg.persona]||PERSONA.sr;
+const effInc=i=>{const P=per(),b=P.inc?P.inc[Math.min(i,1)]:S.cfg.inc[i]+P.push,c=(cur()&&cur().cond)||0;return Math.max(1,b+c*2)};
+function status(l){
+  const D=l.d[l.lift],P=per(),PL=plan(l);
+  if(rem(l)<=0){const[a,b]=P.go(rem(l));return{c:'go',a,b}}
+  const st=PL.find(x=>!D.done[x.i]);
+  if(!st){if(rem(l)<=2){const[a,b]=P.ready(rem(l));return{c:'ready',a,b}}const[a,b]=P.wait(rem(l),rem(l));return{c:'',a,b}}
+  const w=st.w,fix=s=>w===barOf(l)?String(s).replace(w+'kg','빈바'):s;
+  if(rem(l)<=st.t){const[a,b]=P.now(w,st.r,st.i+rem(l));return{c:'now',a:fix(a),b:fix(b)}}
+  const g=rem(l)-st.t,m=Math.round(g*S.cfg.mpl),[a,b]=P.next(w,st.r,g,m,g);
+  if(preStart())return{c:'',a:fix(a),b:`${clockStr(Date.now()+m*60000)}에 시작 · 약 ${m}분 뒤`};
+  return{c:'',a:fix(a),b:fix(b)};
+}
+let flash=null,flashT;
+function toast(msg){flash=msg;clearTimeout(flashT);flashT=setTimeout(()=>{flash=null;render()},4000)}
+
+/* render */
+function brief(x){
+  const D=x.d[x.lift];if(rem(x)<=0)return'내 차례!';
+  const st=plan(x).find(y=>!D.done[y.i]);if(!st)return'웜업 완료';
+  return rem(x)<=st.t?`지금 웜업 ${wlabel(st.w,x)} × ${st.r}`:preStart()?`다음 ${wlabel(st.w,x)} · ${clockStr(Date.now()+(rem(x)-st.t)*S.cfg.mpl*60000)}`:`다음 ${wlabel(st.w,x)} · ${rem(x)-st.t}시기 후`;
+}
+function renderSetup(){
+  const sl=[0,1,2].map(i=>S.lifters[i]);
+  $('app').innerHTML=`<div class="setup"><div class="hd"><div class="logo">성록<i>세컨</i></div></div>
+  <h1>오늘 출전 선수 <small>최대 3명 · 이름은 스코어보드 표기와 같게</small></h1>
+  <div class="slots">${sl.map((l,i)=>`<div class="slot"><div class="sn">선수 ${i+1}</div>
+    <label>이름<input type="text" id="n${i}" value="${l?esc(l.name):''}" placeholder="예: 홍길동"></label>
+    <div class="seg" id="sx${i}"><button data-a="sex" data-i="${i}" data-v="M" class="${l&&l.sex==='F'?'':'on'}">남</button><button data-a="sex" data-i="${i}" data-v="F" class="${l&&l.sex==='F'?'on':''}">여</button></div>
+    <label>인상 1차 (kg)<input type="number" inputmode="numeric" id="s${i}" value="${l?l.d.sn.att[0].w:''}" placeholder="60"></label>
+    <label>용상 1차 (kg)<input type="number" inputmode="numeric" id="c${i}" value="${l?l.d.cj.att[0].w:''}" placeholder="80"></label></div>`).join('')}</div>
+  <div class="slot grp"><div class="sn">조 정보 <small style="color:var(--sub);font-weight:400">(선택 · 넣으면 시작 전부터 내 순번과 웜업 시각을 예상해요)</small></div>
+    <div class="row"><label style="flex:.6">조 시작 시각<input type="time" id="g_t" value="${esc(S.group.start||'')}"></label>
+    <label>이 조 전체 인상 1차 무게 (공백·쉼표로 구분)<input type="text" id="r_sn" value="${esc((S.roster.sn||[]).join(' '))}" placeholder="예: 59 47 50 52 56 ..." style="width:100%"></label>
+    <label>이 조 전체 용상 1차 무게<input type="text" id="r_cj" value="${esc((S.roster.cj||[]).join(' '))}" placeholder="인상 끝난 뒤에 넣어도 돼요" style="width:100%"></label></div></div>
+  <div class="hint">이름을 비워 두면 그 칸은 사용하지 않아요. 1차 무게를 비우면 인상 60 / 용상 80으로 시작해요.</div>
+  <div class="row" style="max-width:34rem"><button class="primary" data-a="startgo" style="padding:1rem;font-size:1.4rem;font-weight:800">시작</button>${S.lifters.length?'<button data-a="setupcancel">돌아가기</button>':''}</div></div>`;
+}
+function applySetup(){
+  const next=[];
+  for(let i=0;i<3;i++){
+    const name=$('n'+i).value.trim(),sn=+$('s'+i).value||60,cj=+$('c'+i).value||80,old=S.lifters[i],sex=(document.querySelector('#sx'+i+' .on')||{dataset:{}}).dataset.v||'M';
+    if(!name)continue;
+    if(old){old.name=name;old.sex=sex;old.d.sn.att[0].w=sn;old.d.cj.att[0].w=cj;next.push(old)}else next.push(mk(name,sn,cj,sex));
+  }
+  if(!next.length){alert('선수 이름을 한 명 이상 입력해 주세요');return}
+  S.lifters=next;if(!next.find(x=>x.id===S.sel))S.sel=next[0].id;
+  const gt=$('g_t').value||'',rs=parseW($('r_sn').value),rc=parseW($('r_cj').value);
+  const changed=gt!==(S.group.start||'')||JSON.stringify(rs)!==JSON.stringify(S.roster.sn||[])||JSON.stringify(rc)!==JSON.stringify(S.roster.cj||[]);
+  S.roster={sn:rs,cj:rc};
+  if(changed){S.group.start=gt;S.group.started=false;S.lifters.forEach(l=>{l.manual=false;if((S.roster[l.lift]||[]).length)l.rem=predict(l).est})}
+  S.setupDone=true;setupMode=false;render();
+}
+function render(){
+  if(setupMode){renderSetup();return}
+  const l=cur(),D=l.d[l.lift],W=S.cfg.warm,st=flash?{c:'flash',a:flash,b:'다음 무게를 확인하세요'}:status(l),ci=curIdx(D);
+  const PL=plan(l),firstUndone=(PL.find(x=>!D.done[x.i])||{}).i;
+  const rail=S.lifters.map(x=>{const s=status(x),XD=x.d[x.lift],xi=curIdx(XD);return `<button class="lc ${x.id===S.sel?'on':''} ${s.c==='now'?'now':''} ${s.c==='go'?'go':''}" data-a="sel" data-id="${x.id}"><div class="l1"><b>${esc(x.name)}</b><div class="r">${preStart()?baseRem(x):rem(x)}<small>시기</small></div></div><span class="bf">${brief(x)}</span><span>${xi<3?`${xi+1}차 ${XD.att[xi].w}kg`:'종료'}</span></button>`}).join('');
+  const steps=PL.map((s,n)=>{
+    const i=s.i,isBar=s.w===barOf(l),due=rem(l)<=s.t&&!D.done[i];
+    const cls=D.done[i]?'done':due?'due':i===firstUndone?'next':'';
+    return `<div class="wr ${cls}" data-a="wdone" data-i="${i}"><div class="c">${D.done[i]?'✓':n+1}</div><div class="w">${isBar?'빈바':s.w+'<small>kg</small>'}</div><div>× ${s.r}</div><div class="p">${isBar?s.w+'kg':Math.round(s.w/opener(l)*100)+'%'}</div><div class="t">${D.done[i]?'완료':due?'지금!':preStart()?clockStr(Date.now()+(rem(l)-s.t)*S.cfg.mpl*60000):s.t+'시기 전'}</div></div>`}).join('');
+  const tiles=D.att.map((a,i)=>`<div class="tile ${a.r||''} ${i===ci?'cur':''}"><small>${i+1}차 ${a.r==='o'?'성공':a.r==='x'?'실패':''}</small><b>${a.w==null?'—':a.w+'kg'}</b></div>`).join('');
+  const best=D.att.filter(a=>a.r==='o').reduce((m,a)=>Math.max(m,a.w),0);
+  let ctl;
+  if(ci<3){const a=D.att[ci],inc=effInc(ci);
+    ctl=`<div class="hint">${ci+1}차 시기 무게</div>
+    <div class="wt"><button class="rb" data-a="aw" data-d="-1">−</button><div class="v" data-a="awset">${a.w}<small>kg</small></div><button class="rb" data-a="aw" data-d="1">+</button><button class="rb" data-a="aw" data-d="2" style="font-size:1.2rem">+2</button></div>
+    <div class="hint">${ci<2?`성공 → ${a.w+inc}kg · 실패 → ${a.w}kg 재도전 추천`:'마지막 시기'}</div>
+    <div class="jb"><button class="ok" data-a="res" data-r="o">성공</button><button class="no" data-a="res" data-r="x">실패</button></div>`;
+  }else ctl=`<div class="end">${l.lift==='sn'?'인상':'용상'} 종료<br><span style="color:var(--ok)">베스트 ${best||0}kg</span></div>`;
+  $('app').innerHTML=`
+  <div class="hd"><div class="logo">성록<i>세컨</i></div><div class="sp"></div>
+    <div class="seg"><button class="${l.lift==='sn'?'on':''}" data-a="lift" data-v="sn">인상</button><button class="${l.lift==='cj'?'on':''}" data-a="lift" data-v="cj">용상</button></div>
+    ${SCAN_UI?'<button class="ibtn" data-a="scan" style="background:var(--acc);font-weight:700">스캔</button>':''}<button class="ibtn" data-a="setup">선수 설정</button><button class="ibtn" data-a="persona">코칭 스타일 · ${PN[S.cfg.persona||'sr']}</button><button class="ibtn" id="tbadge" data-a="timer">⏱ <span id="tt">타이머</span></button><button class="ibtn" data-a="settings">⚙</button></div>
+  <div class="body">
+    <div class="rail">${rail}${S.lifters.length<3?'<button class="lc add" data-a="add">＋ 선수 추가</button>':''}</div>
+    <div class="work">
+      <div class="hero ${st.c}">
+        <div><div class="who">${esc(l.name)} · ${l.sex==='F'?'여':'남'} · ${l.lift==='sn'?'인상':'용상'} <button data-a="edit">편집</button><span class="seg cond"><button data-a="cond" data-v="-1" class="${(l.cond||0)===-1?'on':''}">컨디션 나쁨</button><button data-a="cond" data-v="0" class="${(l.cond||0)===0?'on':''}">보통</button><button data-a="cond" data-v="1" class="${(l.cond||0)===1?'on':''}">좋음</button></span>${preStart()?`<span style="color:var(--warn);font-weight:700">조 시작 ${S.group.start} · ${Math.ceil(minsToStart())}분 전</span>${(S.roster[l.lift]||[]).length?'':'<span style="color:var(--sub)">순번 임시값(10) · 조 무게 목록을 넣으면 자동 계산</span>'}`:''}</div><div class="say">${st.a}</div><div class="say2">${st.b}</div></div>
+        <div class="rem"><button class="rb" data-a="rem" data-d="-1">−</button><div class="n" data-a="remset"><b>${preStart()?baseRem(l):rem(l)}</b><small>${preStart()?`시작 후 내 순번 · 시작까지 ${Math.ceil(minsToStart())}분`:'내 차례까지 시기'}</small></div><button class="rb" data-a="rem" data-d="1">+</button></div>
+      </div>
+      <div class="panels">
+        <div class="panel warm"><h3>웜업 · 1차 ${opener(l)}kg 기준</h3>${steps}</div>
+        <div class="panel att"><h3>본 시기${best?` · ${best}kg`:''}<button class="ghost" data-a="undo" style="padding:.1rem .4rem;font-size:.8rem">취소</button></h3><div class="tiles">${tiles}</div><div class="ctl">${ctl}</div></div>
+      </div>
+      <div class="bar">${preStart()?`<button class="ibtn" data-a="setup" style="padding:1rem 1.4rem">조 설정</button><button class="go" data-a="gostart">▶ 대회 시작<small>조 시작 ${S.group.start}까지 ${Math.ceil(minsToStart())}분</small></button>`:`<button class="ibtn" data-a="untick" style="padding:1rem 1.4rem">◀ 되돌리기</button><button class="go" data-a="tick">▶ 한 시기 진행<small>모든 선수 −1</small></button>`}</div>
+    </div>
+  </div>`;
+  paintTimer();save();checkAlerts();
+}
+
+/* modal helpers */
+function openModal(html,fn){$('modal').innerHTML=`<div class="modal">${html}</div>`;$('modal').onclick=fn}
+function closeModal(){$('modal').innerHTML='';$('modal').onclick=null}
+
+/* timer */
+let T={end:0,fired:{}};
+function paintTimer(){
+  if(T.end&&Date.now()>T.end+6000)T={end:0,fired:{}};
+  const s=T.end?Math.max(0,Math.ceil((T.end-Date.now())/1000)):null;
+  const txt=s==null?null:Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  const tt=$('tt');if(tt)tt.textContent=txt||'타이머';
+  const tb=$('tbadge');if(tb)tb.style.background=s!=null&&s<=10?'var(--bad)':'';
+  const tg=$('tbig');if(tg){tg.textContent=txt||'—';tg.className='tbig'+(s!=null&&s<=10?' low':'')}
+  if(s!=null){if(s<=10&&!T.fired[10]){T.fired[10]=1;beep(2,660)}if(s===0&&!T.fired[0]){T.fired[0]=1;beep(4,990)}}
+}
+setInterval(paintTimer,250);
+setInterval(()=>{if(!setupMode&&preStart())render()},15000);
+function openTimer(){
+  openModal(`<div class="box"><div class="tbig" id="tbig">—</div><div class="row"><button class="primary" data-t="60">1분</button><button class="primary" data-t="120">2분 (연속)</button></div><div class="row"><button data-t="0">정지</button><button data-t="close">닫기</button></div></div>`,e=>{
+    const t=e.target.closest('[data-t]')?.dataset.t;if(t==null)return;
+    if(t==='close')closeModal();else{T={end:+t?Date.now()+t*1000:0,fired:{}}}paintTimer()});
+  paintTimer();
+}
+
+/* keypad */
+function ask(title,init){return new Promise(res=>{
+  let v=String(init??'');
+  const draw=()=>openModal(`<div class="box"><h2>${title}</h2><div class="disp">${v||'0'}</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button class="primary" data-k="ok">확인</button></div><button data-k="cancel">취소</button></div>`,e=>{
+    const k=e.target.closest('[data-k]')?.dataset.k;if(k==null)return;
+    if(k==='ok'){closeModal();res(v===''?null:+v)}
+    else if(k==='cancel'){closeModal();res(null)}
+    else{v=k==='del'?v.slice(0,-1):(v+k).slice(0,3);draw()}});
+  draw();
+})}
+
+/* lifter form */
+function lifterForm(l){
+  const edit=!!l;
+  openModal(`<div class="box"><h2>${edit?'선수 편집':'선수 추가'}</h2>
+    <label>이름 (스코어보드 표기와 같게)<input type="text" id="f_name" value="${edit?esc(l.name):''}" placeholder="예: 홍길동"></label>
+    <label>성별<select id="f_sex"><option value="M" ${edit&&l.sex==='F'?'':'selected'}>남</option><option value="F" ${edit&&l.sex==='F'?'selected':''}>여</option></select></label>
+    <div class="row"><label>인상 1차 (kg)<input type="number" inputmode="numeric" id="f_sn" value="${edit?l.d.sn.att[0].w:''}" placeholder="60"></label><label>용상 1차 (kg)<input type="number" inputmode="numeric" id="f_cj" value="${edit?l.d.cj.att[0].w:''}" placeholder="80"></label></div>
+    <div class="row"><button class="primary" data-f="save">저장</button><button data-f="cancel">취소</button></div>
+    ${edit?'<button class="danger" data-f="del">선수 삭제</button>':''}</div>`,e=>{
+    const f=e.target.closest('[data-f]')?.dataset.f;if(!f)return;
+    if(f==='cancel'){closeModal();return}
+    if(f==='del'){if(S.lifters.length<2){alert('마지막 선수는 삭제할 수 없어요');return}if(!confirm(l.name+' 삭제할까요?'))return;S.lifters=S.lifters.filter(x=>x!==l);S.sel=S.lifters[0].id;closeModal();render();return}
+    const name=$('f_name').value.trim()||('선수 '+(S.lifters.length+(edit?0:1)));
+    const sn=+$('f_sn').value||60,cj=+$('f_cj').value||80;
+    if(edit){l.name=name;l.sex=$('f_sex').value;l.d.sn.att[0].w=sn;l.d.cj.att[0].w=cj}
+    else{const x=mk(name,sn,cj,$('f_sex').value);S.lifters.push(x);S.sel=x.id}
+    closeModal();render()});
+  setTimeout(()=>{const n=$('f_name');n&&n.focus()},50);
+}
+
+/* settings */
+function openSettings(){
+  const c=S.cfg;
+  openModal(`<div class="box wide"><h2>설정 · 웜업 규칙</h2>
+  <table><tr><th>단계</th><th>1차 무게의 % (0=빈바)</th><th>횟수</th><th>몇 시기 전에</th></tr>
+  ${c.warm.map((s,i)=>`<tr><td>${i+1}</td><td><input type="number" data-w="${i}.p" value="${s.p}"></td><td><input type="number" data-w="${i}.r" value="${s.r}"></td><td><input type="number" data-w="${i}.t" value="${s.t}"></td></tr>`).join('')}</table>
+  <div class="row"><label>빈바 다음 첫 무게 남(kg)<input type="number" id="s_mj" value="${c.mJ||40}"></label><label>여(kg)<input type="number" id="s_fj" value="${c.fJ||25}"></label><label>성공 후 증량 1→2차<input type="number" id="s_i0" value="${c.inc[0]}"></label><label>2→3차<input type="number" id="s_i1" value="${c.inc[1]}"></label><label>1시기당 약(분)<input type="number" step="0.1" id="s_mpl" value="${c.mpl}"></label></div>
+  ${SCAN_UI?`<label>스코어보드 스캔 · Anthropic API 키 (이 갤탭에만 저장)<input type="password" id="s_key" value="${getKey()?'********':''}" placeholder="sk-ant-..." style="width:100%"></label>
+  <label>스캔 모델<select id="s_model"><option value="claude-sonnet-5-5" ${(c.model||'claude-sonnet-5-5')==='claude-sonnet-5-5'?'selected':''}>Claude Sonnet 5.5 (기본 · 빠르고 저렴)</option><option value="claude-opus-5-5" ${c.model==='claude-opus-5-5'?'selected':''}>Claude Opus 5.5 (가장 정확 · 비쌈)</option><option value="claude-haiku-5-5" ${c.model==='claude-haiku-5-5'?'selected':''}>Claude Haiku 5.5 (가장 저렴 · 정확도 낮을 수 있음)</option></select></label>`:''}
+  <label style="flex-direction:row;align-items:center;gap:.6rem"><input type="checkbox" id="s_snd" ${c.sound?'checked':''} style="width:1.4rem;height:1.4rem"> 알림음</label>
+  ${SCAN_UI&&window.Native?`<div class="row" style="align-items:center"><button data-s="capstart">화면 캡처 시작</button><button data-s="capprev">캡처 미리보기</button><button data-s="capstop">캡처 중지</button></div><div class="hint" id="capstate">${Native.isCapturing()?'화면 캡처 켜짐':'화면 캡처 꺼짐'}</div>`:''}
+  <div class="row"><button class="primary" data-s="save">저장</button><button data-s="close">닫기</button></div>
+  <button class="danger" data-s="reset">모든 데이터 초기화</button></div>`,e=>{
+    const a=e.target.closest('[data-s]')?.dataset.s;if(!a)return;
+    if(a==='close')closeModal();
+    if(a==='capstart'){Native.requestCapture();return}
+    if(a==='capstop'){Native.stopCapture();return}
+    if(a==='capprev'){const f=Native.getFrame(1400);if(!f){alert('아직 캡처된 화면이 없어요. 캡처를 시작한 뒤 잠시 기다려 주세요');return}
+      openModal(`<div class="box wide"><h2>캡처 미리보기</h2><img src="data:image/jpeg;base64,${f}" style="width:100%;border-radius:.6rem"><button data-s="back">설정으로</button></div>`,e=>{if(e.target.closest('[data-s]'))openSettings()});return}
+    if(a==='save'){
+      document.querySelectorAll('[data-w]').forEach(inp=>{const[i,f]=inp.dataset.w.split('.');const v=+inp.value;if(v>0||(f==='p'&&v===0))c.warm[i][f]=v});
+      c.mJ=+$('s_mj').value||40;c.fJ=+$('s_fj').value||25;c.inc=[+$('s_i0').value||3,+$('s_i1').value||2];c.mpl=+$('s_mpl').value||1.2;c.sound=$('s_snd').checked;if(SCAN_UI)c.model=$('s_model').value;
+      if(SCAN_UI){const kv=$('s_key').value.trim();if(kv&&kv!=='********'){try{localStorage.setItem('seko_key',kv)}catch(e){}}if(!kv){try{localStorage.removeItem('seko_key')}catch(e){}}}
+      closeModal();render()}
+    if(a==='reset'&&confirm('선수·기록·설정을 모두 지울까요?')){localStorage.removeItem(KEY);location.reload()}});
+}
+
+/* scoreboard scan */
+const getKey=()=>{try{return localStorage.getItem('seko_key')||''}catch(e){return''}};
+const ATT={type:'object',additionalProperties:false,required:['w','state'],properties:{w:{type:'integer'},state:{type:'string',enum:['success','fail','current','declared','empty']}}};
+const SCHEMA={type:'object',additionalProperties:false,required:['title','rows'],properties:{
+  title:{type:'string'},
+  rows:{type:'array',items:{type:'object',additionalProperties:false,required:['no','name','row_highlight','snatch','cleanjerk'],properties:{
+    no:{type:'integer'},name:{type:'string'},row_highlight:{type:'string',enum:['none','green','white','other']},
+    snatch:{type:'array',items:ATT},cleanjerk:{type:'array',items:ATT}}}}}};
+const PROMPT=`이 이미지는 역도 대회 스코어보드(표) 화면입니다. 표의 모든 선수 행을 읽어 JSON으로 돌려주세요.
+- title: 표 상단의 종목/체급/조 제목(예: "동호인 여자 57kg A GROUP"). 없으면 빈 문자열.
+- rows: 선수 행마다 번호(no), 성명(name), row_highlight(성명 칸에 초록 배경이면 green, 흰 배경이면 white, 그 밖의 강조는 other, 없으면 none).
+- snatch(인상)와 cleanjerk(용상): 각각 정확히 1·2·3차 3개 칸을 순서대로. 칸마다 w(무게 정수, 비었으면 0)와 state:
+  success = 파랑 계열 배경(성공), fail = 빨강 배경(실패), current = 흰색 박스로 강조된 칸(지금 바에 올라간 무게),
+  declared = 배경 없이 숫자만 있는 칸(신고만 하고 아직 시도 전), empty = 비어 있는 칸.
+숫자와 이름은 보이는 그대로 옮기고, 읽을 수 없는 값은 추측하지 말고 w=0, state=empty로 두세요.`;
+async function fileToJpeg(file){
+  const url=URL.createObjectURL(file);
+  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+  const sc=Math.min(1,2000/Math.max(img.width,img.height));
+  const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  return c.toDataURL('image/jpeg',.9).split(',')[1];
+}
+const norm=s=>String(s).replace(/\s+/g,'').toLowerCase();
+const liftKey=l=>l.lift==='sn'?'snatch':'cleanjerk';
+function pendingOf(row,l){const i=row[liftKey(l)].findIndex(a=>a.state==='declared'||a.state==='current');return i<0?null:{i,w:row[liftKey(l)][i].w,cur:row[liftKey(l)][i].state==='current'}}
+function analyze(board){
+  return S.lifters.map(l=>{
+    const n=norm(l.name);
+    const row=board.rows.find(r=>norm(r.name)===n)||board.rows.find(r=>n&&(norm(r.name).includes(n)||n.includes(norm(r.name))&&norm(r.name).length>1));
+    if(!row)return{l,miss:true};
+    const me=pendingOf(row,l);let ahead=0;
+    if(me&&!me.cur){board.rows.forEach(r=>{if(r===row)return;const p=pendingOf(r,l);if(!p)return;
+      if(p.cur||p.w<me.w||(p.w===me.w&&(p.i<me.i||(p.i===me.i&&r.no<row.no))))ahead++})}
+    return{l,row,me,ahead};
+  });
+}
+function attLine(arr){return arr.filter(a=>a.w>0).map(a=>a.w+(a.state==='success'?'✓':a.state==='fail'?'✗':'')).join('  ')||'—'}
+function startScan(){
+  if(!window.Anthropic){alert('AI 모듈을 불러오지 못했어요. 앱을 다시 열어 주세요');return}
+  if(!getKey()){alert('설정(⚙)에서 Anthropic API 키를 먼저 입력해 주세요');openSettings();return}
+  const f=$('scanfile');f.value='';f.onchange=()=>{if(f.files[0])scanBoard(f.files[0])};f.click();
+}
+async function scanBoard(file){
+  openModal(`<div class="box"><h2>스코어보드 읽는 중…</h2><div class="hint">보통 10~20초 걸려요</div></div>`,null);
+  try{
+    const data=await fileToJpeg(file);
+    const client=new Anthropic({apiKey:getKey(),dangerouslyAllowBrowser:true});
+    const req={model:S.cfg.model||'claude-sonnet-5-5',max_tokens:8000,
+      output_config:{effort:'low',format:{type:'json_schema',schema:SCHEMA}},
+      messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data}},{type:'text',text:PROMPT}]}]};
+    let res;
+    try{res=await client.beta.messages.create({...req,betas:['server-side-fallback-2026-07-01'],fallbacks:'default'})}
+    catch(e){if(e instanceof Anthropic.BadRequestError)res=await client.messages.create(req);else throw e}
+    if(res.stop_reason==='refusal')throw new Error('AI가 이 요청을 처리하지 못했어요. 다시 시도해 주세요');
+    const tb=res.content.find(b=>b.type==='text');
+    showScan(JSON.parse(tb.text));
+  }catch(e){
+    let m=e&&e.message||String(e);
+    if(window.Anthropic&&e instanceof Anthropic.AuthenticationError)m='API 키가 올바르지 않아요. 설정에서 다시 입력해 주세요';
+    else if(window.Anthropic&&e instanceof Anthropic.RateLimitError)m='요청이 너무 많아요. 잠시 뒤 다시 시도해 주세요';
+    else if(window.Anthropic&&e instanceof Anthropic.APIConnectionError)m='인터넷 연결을 확인해 주세요';
+    openModal(`<div class="box"><h2>스캔 실패</h2><div>${esc(m)}</div><button data-s="x">닫기</button></div>`,e=>{if(e.target.closest('[data-s]'))closeModal()});
+  }
+}
+function showScan(board){
+  const res=analyze(board);
+  const rows=res.map(r=>{
+    if(r.miss)return `<div class="srow miss"><b>${esc(r.l.name)}</b><div>스코어보드에서 이름을 못 찾았어요<small>이름 표기가 같은지 확인해 주세요</small></div></div>`;
+    const done=!r.me;
+    return `<div class="srow"><b>${esc(r.l.name)}</b><div style="flex:1">${r.l.lift==='sn'?'인상':'용상'} · ${attLine(r.row[liftKey(r.l)])}<small>${done?'모든 시기 끝남':r.me.cur?'지금 바에 올라간 선수':`앞선 시기 ${r.ahead}개`}</small></div><div style="text-align:center"><small>남은 시기</small><span class="arrow">${r.l.rem} → ${done||r.me.cur?0:r.ahead}</span></div></div>`}).join('');
+  openModal(`<div class="box scanbox"><h2>${esc(board.title||'스코어보드')} · ${board.rows.length}명 읽음</h2>${rows}
+    <div class="hint">남은 시기는 현재 신고된 무게 기준이에요. 앞선 선수가 다시 끼어들면 늘어날 수 있어요.</div>
+    <div class="row"><button class="primary" data-s="apply">적용</button><button data-s="x">닫기</button></div></div>`,e=>{
+    const a=e.target.closest('[data-s]')?.dataset.s;if(!a)return;
+    if(a==='apply'){
+      res.forEach(r=>{if(r.miss)return;const D=r.l.d[r.l.lift];
+        r.row[liftKey(r.l)].forEach((c,i)=>{if(c.w>0&&(c.state==='success'||c.state==='fail')){D.att[i].w=c.w;D.att[i].r=c.state==='success'?'o':'x'}
+          else if(c.w>0&&(c.state==='declared'||c.state==='current')&&D.att[i].r==null){D.att[i].w=c.w}});
+        r.l.rem=!r.me||r.me.cur?0:r.ahead});
+    }
+    closeModal();if(a==='apply')render()});
+}
+
+/* actions */
+$('app').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a;
+  if(a==='startgo'){applySetup();return}
+  if(a==='sex'){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
+  if(a==='setupcancel'){S.setupDone=true;setupMode=false;render();return}
+  if(a==='setup'){setupMode=true;render();return}
+  if(a==='scan'){startScan();return}
+  const l=cur(),D=l.d[l.lift],ci=curIdx(D),ds=b.dataset;
+  if(a==='sel')S.sel=ds.id;
+  else if(a==='add'){if(S.lifters.length>=3){alert('선수는 최대 3명까지예요');return}lifterForm();return}
+  else if(a==='edit'){lifterForm(l);return}
+  else if(a==='lift'){l.lift=ds.v;if((S.roster[l.lift]||[]).length)S.lifters.forEach(x=>{if(x.lift===l.lift&&(S.roster[x.lift]||[]).length)x.rem=predict(x).est})}
+  else if(a==='cond'){l.cond=+ds.v;toast(`컨디션 ${['나쁨','보통','좋음'][l.cond+1]} · ${l.cond>0?'웜업 +5kg · 성공 후 증량 +2kg':l.cond<0?'웜업 −5kg · 성공 후 증량 −2kg':'기본 설정'}`)}
+  else if(a==='gostart'){S.lifters.forEach(x=>{x.rem=baseRem(x)});S.group.started=true}
+  else if(a==='tick'){const now=Date.now();
+    if(window.lastTick&&now-window.lastTick>20000&&now-window.lastTick<300000){const mn=(now-window.lastTick)/60000;S.cfg.mpl=Math.max(.5,Math.min(3,Math.round((S.cfg.mpl*.7+mn*.3)*10)/10))}
+    window.lastTick=now;S.lifters.forEach(x=>{if(x.rem>0)x.rem--})}
+  else if(a==='untick')S.lifters.forEach(x=>x.rem++);
+  else if(a==='rem'){if(preStart()){l.rem=baseRem(l);l.manual=true}l.rem=Math.max(0,l.rem+ +ds.d)}
+  else if(a==='remset'){if(preStart())l.rem=baseRem(l);const v=await ask('내 차례까지 남은 시기 수',l.rem);if(v!=null){l.rem=v;l.manual=true}}
+  else if(a==='wdone')D.done[+ds.i]=!D.done[+ds.i];
+  else if(a==='aw'){D.att[ci].w=Math.max(minW(D,ci),D.att[ci].w+ +ds.d)}
+  else if(a==='awset'){const v=await ask(`${ci+1}차 시기 무게(kg)`,D.att[ci].w);if(v!=null)D.att[ci].w=Math.max(minW(D,ci),v)}
+  else if(a==='persona'){const k=Object.keys(PN);S.cfg.persona=k[(k.indexOf(S.cfg.persona||'sr')+1)%k.length];toast(`${PN[S.cfg.persona]} · 성공 후 +${effInc(0)}kg · ${per().go()[0]}`)}
+  else if(a==='res'){const at=D.att[ci];at.r=ds.r;const nw=ds.r==='o'?at.w+effInc(Math.min(ci,2)):at.w;
+    if(ci<2){D.att[ci+1].w=nw;D.att[ci+1].r=null}
+    const P=per(),n=ci+rem(l);
+    toast(ci<2?(ds.r==='o'?P.ok(at.w,nw,n):P.no(at.w,n)):(ds.r==='o'?(S.cfg.persona==='hj'?'끝났다. 수고했다':S.cfg.persona==='sr'?'수고 많으셨습니다':'성공! 종료'):(S.cfg.persona==='hj'?'아쉽네. 다음엔 쫄지 마':S.cfg.persona==='sr'?'아쉽지만 수고하셨습니다':'실패 · 종료')))}
+  else if(a==='undo'){let i=-1;D.att.forEach((x,j)=>{if(x.r)i=j});if(i>=0){D.att[i].r=null;if(i<2)D.att[i+1].w=null}}
+  else if(a==='timer'){openTimer();return}
+  else if(a==='settings'){openSettings();return}
+  render();
+});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

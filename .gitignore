@@ -1,0 +1,8 @@
+# 빌드 산출물 (android/build.sh 가 만들어요)
+android/build/
+android/assets/
+android/*.apk
+android/*.idsig
+# 서명 키는 올리지 않아요 (분실하면 같은 앱으로 업데이트가 안 되니 따로 백업)
+*.keystore
+node_modules/
