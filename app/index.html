@@ -377,7 +377,8 @@ function renderSetup(){
     <label>이 조 전체 인상 1차 무게 (공백·쉼표로 구분)<input type="text" id="r_sn" value="${esc((S.roster.sn||[]).join(' '))}" placeholder="예: 59 47 50 52 56 ..." style="width:100%"></label>
     <label>이 조 전체 용상 1차 무게<input type="text" id="r_cj" value="${esc((S.roster.cj||[]).join(' '))}" placeholder="인상 끝난 뒤에 넣어도 돼요" style="width:100%"></label></div></div>
   <div class="hint">이름을 비워 두면 그 칸은 사용하지 않아요. 1차 무게를 비우면 인상 60 / 용상 80으로 시작해요.</div>
-  <div class="row" style="max-width:34rem"><button class="primary" data-a="startgo" style="padding:1rem;font-size:1.4rem;font-weight:800">시작</button>${S.lifters.length?'<button data-a="setupcancel">돌아가기</button>':''}</div></div>`;
+  <div class="row" style="max-width:34rem"><button class="primary" data-a="startgo" style="padding:1rem;font-size:1.4rem;font-weight:800">시작</button>${S.lifters.length?'<button data-a="setupcancel">돌아가기</button>':''}</div>
+  <div class="row" style="max-width:34rem;margin-top:.6rem"><button class="danger" data-a="newgame">새로 시작 · 선수·1차 무게 모두 지우기</button></div></div>`;
 }
 function applySetup(){
   const next=[];
@@ -605,6 +606,7 @@ $('app').addEventListener('click',async e=>{
   const a=b.dataset.a;
   if(a==='startgo'){applySetup();return}
   if(a==='sex'){b.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));return}
+  if(a==='newgame'){if(confirm('선수 이름·1차 무게·기록을 모두 지우고 처음부터 시작할까요? (코칭 스타일·웜업 설정은 유지돼요)')){S.lifters=[];S.sel=null;S.group={start:'',started:false};S.roster={sn:[],cj:[]};S.setupDone=false;setupMode=true;save();render()}return}
   if(a==='setupcancel'){S.setupDone=true;setupMode=false;render();return}
   if(a==='setup'){setupMode=true;render();return}
   if(a==='scan'){startScan();return}
